@@ -1,123 +1,179 @@
 # Student Performance Predictor
 
-An institutional data analytics and machine learning application built with Python, scikit-learn, Plotly, and Streamlit. It analyzes how attendance, daily study hours, assignment averages, and previous exam scores relate to final exam outcomes, compares subject-level performance, predicts final scores with an RMSE-based estimate range, and exports PDF and CSV reports.
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-1F4E79?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![Tests](https://img.shields.io/badge/pytest-19%20passed-2E7D32?style=flat-square)](tests/)
 
-## Project Overview
+An end-to-end **institutional academic analytics and machine learning platform** that quantifies how attendance, daily self-study hours, assignment averages, and prior exam scores relate to final examination outcomes. It pairs a **leakage-free scikit-learn regression pipeline** and **FastAPI** backend with a **Next.js + Tailwind + TypeScript** dashboard (plus a **Streamlit** fallback UI), automated **ReportLab PDF/CSV reporting**, and benchmarks on both synthetic and real **UCI Student Performance** data.
 
-- **Exploratory Analysis:** Descriptive statistics (mean, median, mode, standard deviation, quartiles), Pearson correlation matrix, attendance-band breakdown, and subject-wise comparisons.
-- **Data Quality Pipeline:** Automated deduplication, range clipping, median imputation, and IQR outlier flagging.
-- **Machine Learning:** Compares `LinearRegression`, `Ridge`, and `RandomForestRegressor` using 5-fold cross-validation and an 80/20 held-out test split with `Pipeline` preprocessing to prevent data leakage.
-- **Dashboard and Reporting:** Multi-page Streamlit dashboard with CSV upload validation, single-student score prediction, and downloadable PDF summary reports and CSV prediction exports.
+---
 
-## Installation (Windows PowerShell)
+## Key Capabilities
+
+- **Leakage-Free ML Pipeline:** Wraps `SimpleImputer(strategy="median")` and `StandardScaler()` inside `sklearn.pipeline.Pipeline` fitted strictly on the 80% training split, evaluated with 5-fold cross-validation across `LinearRegression`, `Ridge`, and `RandomForestRegressor`.
+- **Uncertainty-Aware Predictions:** Reports a predicted final score alongside an institutional performance tier (`Excellent`, `Good`, `Average`, `Needs Improvement`) and an RMSE-calibrated range (`prediction ± test_rmse`), plus live **What-If Sensitivity** (`+10% Attendance`, `+1 hr/day Study`).
+- **Dual-Stack UI:**
+  - **Primary (Next.js 16 + TypeScript + Tailwind + shadcn/ui):** Collapsible sidebar navigation, live cohort filter sliders, Model $R^2$ gauge, Attendance × Study Hours heatmap, Predicted-vs-Actual and Residual diagnostic plots, student detail drawer, and 4 color palettes (`Ocean`, `Mono`, `Pastel`, `Sage`) in Light & Dark modes.
+  - **Fallback (Streamlit):** 7-page institutional analytics dashboard with Plotly charts and CSV upload validation.
+- **Automated Quality & Reporting:** Deduplication, range clipping, median imputation, IQR outlier flagging, UTF-8 batch prediction CSVs, and multi-section ReportLab PDF summary reports.
+- **Real-World Validated:** Benchmarked on both a 1,000-student synthetic cohort (`seed=42`) and the public **UCI Student Performance** dataset (`student-mat.csv`, 395 students).
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    CSV["Dataset / CSV Upload"] --> Loader["modules/data_loader.py<br/>Schema & Range Validation"]
+    Loader --> Cleaner["modules/data_cleaning.py<br/>Dedup, Clip, Impute, IQR Flags"]
+    Cleaner --> Analysis["modules/analysis.py<br/>KPIs, Bands, Correlations, Subjects"]
+    Cleaner --> Trainer["train_model.py<br/>5-Fold CV + 80/20 Split"]
+    Trainer --> Model["models/best_model.pkl<br/>+ metrics.json"]
+    Analysis --> API["api.py (FastAPI :8000)"]
+    Model --> API
+    Analysis --> ST["app.py (Streamlit :8501)"]
+    Model --> ST
+    API --> UI["frontend/ (Next.js :3000)<br/>Corbel + Collapsible Sidebar"]
+```
+
+---
+
+## Quick Start (Windows PowerShell)
+
+### 1. Clone & Setup Python Environment
 
 ```powershell
+git clone <YOUR_GITHUB_REPO_URL>
 cd Student-Performance-Predictor
+
 py -3.11 -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-## Usage
+### 2. Setup Frontend Dependencies
 
-1. **Generate the synthetic dataset (1,000 students, seed 42):**
-   ```powershell
-   python generate_data.py
-   ```
-2. **Train and evaluate models (saves `models/best_model.pkl` and `models/metrics.json`):**
-   ```powershell
-   python train_model.py
-   ```
-3. **Run unit tests:**
-   ```powershell
-   pytest -v
-   ```
-4. **Launch the Next.js + FastAPI Dashboard (recommended):**
-   ```powershell
-   .\start.ps1
-   ```
-   Or start the Streamlit fallback dashboard:
-   ```powershell
-   streamlit run app.py
-   ```
-
-## Optional UCI Dataset
-
-The application works out of the box with `dataset/synthetic_students.csv`. If you want to test with real public data, download the **UCI Student Performance Dataset** (`student-mat.csv`) manually from the UCI Machine Learning Repository:
-- URL: https://archive.ics.uci.edu/dataset/320/student+performance
-
-Use `load_uci_dataset(Path("path/to/student-mat.csv"))` in `generate_data.py` to map its semicolon-delimited columns (`absences`, `studytime`, `G1`, `G2`, `G3` on a 0-20 scale) to this project's 0-100 schema (`dataset/uci_student_mat.csv`).
-
-## Folder Structure
-
-```text
-Student-Performance-Predictor/
-├── api.py                  # FastAPI backend for the Next.js UI
-├── app.py                  # Streamlit UI entry point (no business logic)
-├── config.py               # Paths, constants, thresholds, palette, column names
-├── generate_data.py        # Synthetic data generator + UCI mapper
-├── train_model.py          # 5-fold CV training, test evaluation, model persistence
-├── start.ps1               # One-command launcher (FastAPI + Next.js)
-├── requirements.txt        # Pinned Python dependencies
-├── .gitignore
-├── frontend/               # Next.js + TypeScript + Tailwind + shadcn UI
-│   └── components/ui/      # corbel-sales-dashboard.tsx, sidebar.tsx
-├── dataset/                # synthetic_students.csv, uci_student_mat.csv
-├── modules/
-│   ├── data_loader.py      # CSV loading and schema/type/range validation
-│   ├── data_cleaning.py    # Deduplication, clipping, median imputation, IQR flags
-│   ├── analysis.py         # Descriptive stats, correlations, bands, subjects
-│   ├── visualization.py    # Styled Plotly figure builders
-│   ├── prediction.py       # Model loading, score prediction, range & category
-│   └── report.py           # ReportLab PDF summary and CSV export
-├── models/                 # best_model.pkl and metrics.json
-├── notebooks/eda.ipynb     # Exploratory data analysis notebook
-├── tests/                  # pytest unit tests per module
-├── reports/                # Generated PDF/CSV output (gitignored)
-└── docs/                   # viva_qa.md, project_report.md, screenshots/
+```powershell
+cd frontend
+npm install
+npm run build
+cd ..
 ```
 
-## Data Dictionary
+### 3. Launch the Full Stack (One Command)
 
-| Column | Type | Range | Description |
-| :--- | :--- | :--- | :--- |
-| `student_id` | string | — | Unique student identifier |
-| `attendance` | float | 0 - 100 | Class attendance percentage (ML feature) |
-| `study_hours` | float | 0 - 24 | Average daily self-study hours (ML feature) |
-| `assignment_avg` | float | 0 - 100 | Average assignment score (ML feature) |
-| `previous_score` | float | 0 - 100 | Prior examination score (ML feature) |
-| `final_score` | float | 0 - 100 | Target final examination score |
-| `math_score` | float | 0 - 100 | Subject score (analysis only, never an ML feature) |
-| `science_score` | float | 0 - 100 | Subject score (analysis only, never an ML feature) |
-| `computer_score` | float | 0 - 100 | Subject score (analysis only, never an ML feature) |
-| `english_score` | float | 0 - 100 | Subject score (analysis only, never an ML feature) |
+```powershell
+.\start.ps1
+```
 
-**Performance Categories:**
-- `Excellent`: >= 85
-- `Good`: 70 - 84.9
-- `Average`: 50 - 69.9
-- `Needs Improvement`: < 50
+This starts:
+- **FastAPI Backend:** `http://127.0.0.1:8000`
+- **Next.js Dashboard:** `http://localhost:3000`
 
-## Model Evaluation Results
+*(Optional)* To run the standalone **Streamlit** dashboard instead:
 
-Evaluated on 990 cleaned records (80% train / 20% test split, 5-fold CV on training split):
+```powershell
+streamlit run app.py
+```
 
-| Model | 5-Fold CV R2 | 5-Fold CV RMSE | Test MAE | Test MSE | Test RMSE | Test R2 |
+---
+
+## Model Benchmarks
+
+### 1. Synthetic Cohort (990 cleaned records, 80/20 split, 5-fold CV)
+
+| Model | 5-Fold CV $R^2$ | 5-Fold CV RMSE | Test MAE | Test MSE | Test RMSE | Test $R^2$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Linear Regression (Best) | 0.7893 | 6.7525 | 4.8551 | 40.0011 | 6.3246 | 0.8061 |
+| **Linear Regression (Selected)** | **0.7893** | **6.7525** | **4.8551** | **40.0011** | **6.3246** | **0.8061** |
 | Ridge Regression | 0.7893 | 6.7524 | 4.8561 | 40.0112 | 6.3254 | 0.8060 |
 | Random Forest | 0.7527 | 7.3166 | 5.3445 | 47.4390 | 6.8876 | 0.7700 |
 
-## Limitations and Ethics Notice
+### 2. Real-World UCI Dataset (`student-mat.csv`, 395 records, mapped to 0–100)
 
-Predictions are statistical estimates generated from synthetic or public educational data. They are **not** guarantees of any individual student's outcome and **must not** be used for official grading, academic probation, or disciplinary decisions.
+| Model | 5-Fold CV $R^2$ | 5-Fold CV RMSE | Test MAE | Test RMSE | Test $R^2$ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Random Forest** | **0.8565** | **8.3469** | **5.7197** | **9.0691** | **0.8396** |
+| Ridge Regression | 0.8262 | 9.2891 | 6.5553 | 10.2218 | 0.7962 |
+| Linear Regression | 0.8263 | 9.2885 | 6.5589 | 10.2247 | 0.7961 |
 
-## Screenshot Checklist (`docs/screenshots/`)
+---
 
-- [ ] `01_overview.png` — KPI cards, score histogram, category box plot
-- [ ] `02_data_explorer.png` — Cleaning summary, correlation heatmap, records table
-- [ ] `03_attendance_study.png` — Scatter plots with trendlines and attendance bands
-- [ ] `04_subject_analysis.png` — Subject comparison bar chart and summary table
-- [ ] `05_predict_marks.png` — Prediction form and result card with estimated range
-- [ ] `06_model_performance.png` — Metrics table, predicted vs actual, residuals, feature importance
-- [ ] `07_reports.png` — PDF and CSV download buttons
+## API Endpoints (`api.py`)
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Service health check |
+| `GET` | `/api/overview` | Cohort KPIs, distributions, subject stats, correlations, model metrics, and batch predictions |
+| `POST` | `/api/predict` | Predicts `final_score`, `category`, and RMSE range from validated habit inputs |
+| `POST` | `/api/upload` | Validates, cleans, and activates an uploaded student CSV |
+| `GET` | `/api/reports/pdf` | Streams a ReportLab PDF cohort & model summary |
+| `GET` | `/api/reports/csv` | Streams batch predictions as UTF-8 CSV |
+
+---
+
+## Testing
+
+All **19** automated tests (14 module unit tests + 5 FastAPI integration tests) pass:
+
+```powershell
+pytest -v
+```
+
+| Test Suite | Coverage |
+| :--- | :--- |
+| `tests/test_data_loader.py` | Missing files, empty CSVs, schema, numeric types, domain ranges |
+| `tests/test_data_cleaning.py` | Deduplication, clipping, median imputation, IQR outlier flagging |
+| `tests/test_analysis.py` | Category boundaries, KPIs, descriptive stats, bands, subject comparison |
+| `tests/test_prediction.py` | Single-student RMSE range, batch prediction columns |
+| `tests/test_report.py` | ReportLab PDF binary output and UTF-8 CSV serialization |
+| `tests/test_api.py` | FastAPI `/api/health`, `/api/overview`, `/api/predict`, `/api/upload`, `/api/reports/*` |
+
+---
+
+## Project Structure
+
+```text
+Student-Performance-Predictor/
+├── api.py                  # FastAPI REST backend
+├── app.py                  # Streamlit fallback UI
+├── config.py               # Paths, schemas, thresholds, and palette tokens
+├── generate_data.py        # Synthetic data generator + UCI dataset mapper
+├── train_model.py          # 5-fold CV training, evaluation, and model persistence
+├── start.ps1               # One-command launcher (FastAPI + Next.js)
+├── frontend/               # Next.js 16 + TypeScript + Tailwind + shadcn/ui
+│   └── components/ui/      # corbel-sales-dashboard.tsx, sidebar.tsx
+├── modules/                # Core Python analytics, ML, visualization, and reporting
+├── dataset/                # synthetic_students.csv & uci_student_mat.csv
+├── models/                 # best_model.pkl (gitignored) & metrics.json
+├── notebooks/eda.ipynb     # Exploratory data analysis notebook
+├── tests/                  # 19 pytest unit & API tests
+└── docs/                   # project_report.md, viva_qa.md (30 Q&As), screenshots/
+```
+
+---
+
+## Data Dictionary
+
+| Column | Type | Range | Role |
+| :--- | :--- | :--- | :--- |
+| `student_id` | string | — | Unique student identifier |
+| `attendance` | float | 0 – 100 | Class attendance percentage (ML feature) |
+| `study_hours` | float | 0 – 24 | Daily self-study hours (ML feature) |
+| `assignment_avg` | float | 0 – 100 | Assignment average score (ML feature) |
+| `previous_score` | float | 0 – 100 | Prior examination score (ML feature) |
+| `final_score` | float | 0 – 100 | Target final examination score |
+| `math_score`, `science_score`, `computer_score`, `english_score` | float | 0 – 100 | Subject scores for independent analysis (never ML features) |
+
+**Performance Tiers:** `Excellent` ($\ge 85$), `Good` ($70\text{--}84.9$), `Average` ($50\text{--}69.9$), `Needs Improvement` ($< 50$).
+
+---
+
+## Documentation & Ethics
+
+- **Full Academic Report:** [docs/project_report.md](docs/project_report.md)
+- **Viva Preparation (30 Q&As):** [docs/viva_qa.md](docs/viva_qa.md)
+- **Developer & AI Handover:** [HANDOVER.md](HANDOVER.md) | [AGENTS.md](AGENTS.md)
+
+> **Ethics & Limitations Notice:** Predictions are statistical estimates derived from synthetic or public educational data. They are **not** guarantees of individual student outcomes and **must not** be used for official grading, academic probation, or disciplinary decisions.
