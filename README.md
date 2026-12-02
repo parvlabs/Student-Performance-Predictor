@@ -22,6 +22,19 @@ An end-to-end **institutional academic analytics and machine learning platform**
 
 ---
 
+## Dashboard Screenshots
+
+### Cohort Overview & Analytics
+![Cohort Overview Dashboard](docs/screenshots/01_overview.png)
+
+### Interactive Score Predictor & What-If Sensitivity
+![Predict Final Score](docs/screenshots/02_predict.png)
+
+### Model Benchmarks, Diagnostics & Feature Importance
+![Model Performance Diagnostics](docs/screenshots/03_models.png)
+
+---
+
 ## System Architecture
 
 ```mermaid
