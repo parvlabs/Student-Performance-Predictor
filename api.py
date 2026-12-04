@@ -2,6 +2,7 @@
 
 import io
 import logging
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -36,10 +37,12 @@ app = FastAPI(title="Student Performance Predictor API")
 app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
+
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB limit for uploaded CSVs
 
 
 class PredictRequest(BaseModel):
@@ -135,7 +138,10 @@ def predict(req: PredictRequest) -> dict[str, Any]:
 @app.post("/api/upload")
 async def upload_csv(file: UploadFile = File(...)) -> dict[str, Any]:
     """Validate, clean, and activate an uploaded student CSV dataset."""
-    content = await file.read()
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Uploaded CSV exceeds the 5 MB size limit.")
+    safe_name = Path(file.filename or "upload.csv").name[:80]
     try:
         raw_df = load_csv(io.BytesIO(content))
         validate_dataframe(raw_df)
@@ -145,7 +151,7 @@ async def upload_csv(file: UploadFile = File(...)) -> dict[str, Any]:
 
     STATE["df"] = add_performance_category(cleaned_df)
     STATE["cleaning_report"] = report
-    STATE["source_label"] = f"Uploaded CSV ({file.filename})"
+    STATE["source_label"] = f"Uploaded CSV ({safe_name})"
     return get_overview()
 
 
