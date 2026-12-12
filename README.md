@@ -5,6 +5,9 @@
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![Tests](https://img.shields.io/badge/pytest-19%20passed-2E7D32?style=flat-square)](tests/)
+[![Live Demo](https://img.shields.io/badge/Vercel-Live%20App-000000?style=flat-square&logo=vercel&logoColor=white)](https://student-performance-predictor-chi-puce.vercel.app)
+
+**Live Deployment:** https://student-performance-predictor-chi-puce.vercel.app
 
 An end-to-end **institutional academic analytics and machine learning platform** that quantifies how attendance, daily self-study hours, assignment averages, and prior exam scores relate to final examination outcomes. It pairs a **leakage-free scikit-learn regression pipeline** and **FastAPI** backend with a **Next.js + Tailwind + TypeScript** dashboard (plus a **Streamlit** fallback UI), automated **ReportLab PDF/CSV reporting**, and benchmarks on both synthetic and real **UCI Student Performance** data.
 
