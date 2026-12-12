@@ -743,7 +743,7 @@ export default function CorbelDashboard({
   ownerName = "Academic Analytics",
   palette: paletteProp = "ocean",
   theme: themeProp = "light",
-  apiBase = "http://localhost:8000",
+  apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "",
   className = "",
 }: CorbelDashboardProps) {
   const reduce = useReducedMotion();
