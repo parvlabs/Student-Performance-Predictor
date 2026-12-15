@@ -1,7 +1,8 @@
 # Project Handover: Student Performance Predictor
 
-**Status:** Complete, tested, and verified on Windows (Python 3.11.0).  
-**Location:** `c:\Users\parveer\Downloads\python\Student-Performance-Predictor`
+**Status:** Complete, tested, deployed to Vercel, and pushed to GitHub.  
+**Location:** `c:\Users\parveer\Downloads\python\Student-Performance-Predictor`  
+**Live Production URL:** `https://student-performance-predictor-chi-puce.vercel.app` (Node.js `24.x`)
 
 ---
 
