@@ -126,6 +126,7 @@ streamlit run app.py
 | `POST` | `/api/upload` | Validates, cleans, and activates an uploaded student CSV |
 | `GET` | `/api/reports/pdf` | Streams a ReportLab PDF cohort & model summary |
 | `GET` | `/api/reports/csv` | Streams batch predictions as UTF-8 CSV |
+| `GET` | `/api/template` | Downloads a sample CSV template matching the upload schema |
 
 ---
 
