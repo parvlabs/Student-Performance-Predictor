@@ -89,3 +89,9 @@
 
 30. **What ethical safeguard is built into the application?**
     Both the prediction result card and the PDF report state clearly that predictions must not be used for official grading or disciplinary decisions.
+
+31. **Why did Random Forest outperform Linear Regression on the real UCI dataset (`R² = 0.8396` vs `0.7961`) while Linear Regression won on the synthetic dataset?**
+    The synthetic dataset models `final_score` with smooth additive feature weights, which Linear Regression fits directly. The real UCI dataset contains nonlinear patterns (such as zero-score dropouts where `G3 = 0` despite non-zero `G1`/`G2`), which tree splits capture better.
+
+32. **How does the Next.js frontend run on Vercel without a separate Python server?**
+    We exported the trained `StandardScaler` + `LinearRegression` weights and cleaned cohort snapshot to `frontend/lib/cohort-snapshot.json` and implemented native Next.js Route Handlers under `frontend/app/api/`, reproducing the exact Python predictions in TypeScript.
