@@ -1405,6 +1405,7 @@ export default function CorbelDashboard({
                         <div className="flex flex-wrap gap-2.5">
                           <a href={`${apiBase}/api/reports/pdf`} className="cb-btn cb-btn-ink"><Download size={15} /> Download PDF summary</a>
                           <a href={`${apiBase}/api/reports/csv`} className="cb-btn"><Download size={15} /> Download predictions CSV</a>
+                          <a href={`${apiBase}/api/template`} className="cb-btn"><Download size={15} /> CSV upload template</a>
                         </div>
                       </div>
                       <div className="cb-pane overflow-hidden p-5">
