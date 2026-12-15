@@ -9,6 +9,7 @@ from modules.data_loader import (
     DataFileNotFoundError,
     DataValidationError,
     EmptyDatasetError,
+    get_sample_csv_template,
     load_csv,
     validate_dataframe,
 )
@@ -62,3 +63,11 @@ def test_validate_dataframe_non_numeric() -> None:
     df["attendance"] = ["eighty", "ninety"]
     with pytest.raises(DataValidationError, match="non-numeric"):
         validate_dataframe(df)
+
+
+def test_get_sample_csv_template_is_valid(tmp_path: Path) -> None:
+    sample_file = tmp_path / "template.csv"
+    sample_file.write_text(get_sample_csv_template(), encoding="utf-8")
+    df = load_csv(sample_file)
+    validated = validate_dataframe(df)
+    assert len(validated) == 3
