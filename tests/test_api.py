@@ -71,3 +71,10 @@ def test_reports_endpoints_pdf_and_csv() -> None:
     assert csv_res.status_code == 200
     assert "text/csv" in csv_res.headers["content-type"]
     assert b"predicted_score" in csv_res.content
+
+
+def test_template_endpoint() -> None:
+    res = client.get("/api/template")
+    assert res.status_code == 200
+    assert "text/csv" in res.headers["content-type"]
+    assert b"attendance,study_hours,assignment_avg,previous_score,final_score" in res.content
