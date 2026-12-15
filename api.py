@@ -24,6 +24,7 @@ from modules.data_cleaning import clean_student_data
 from modules.data_loader import (
     DataValidationError,
     EmptyDatasetError,
+    get_sample_csv_template,
     load_csv,
     validate_dataframe,
 )
@@ -183,4 +184,14 @@ def download_csv() -> Response:
         content=csv_bytes,
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=student_predictions.csv"},
+    )
+
+
+@app.get("/api/template")
+def download_template() -> Response:
+    """Return a sample CSV template matching the upload validation schema."""
+    return Response(
+        content=get_sample_csv_template().encode("utf-8"),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=student_template.csv"},
     )
